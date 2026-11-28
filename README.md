@@ -38,10 +38,10 @@ xcodebuild -project TheRightMac.xcodeproj -scheme TheRightMac -configuration Rel
 pluginkit -r build/dd/Build/Products/Release/TheRightMac.app/Contents/PlugIns/FinderExtension.appex
 rm -rf /Applications/TheRightMac.app && mv build/dd/Build/Products/Release/TheRightMac.app /Applications/
 open /Applications/TheRightMac.app
-pluginkit -e use -i local.therightmac.app.FinderExtension
+pluginkit -e use -i com.oguzkaragoz.therightmac.FinderExtension
 ```
 
-Derleme klasöründe kalan bir kopya da Finder'a kaydolursa menü öğeleri **iki kez** görünür. Bu yüzden uygulama kopyalanmaz, taşınır (`mv`) ve derleme kopyasının kaydı silinir (`pluginkit -r`). Yine de çift görünürse kayıtlı kopyaları `pluginkit -m -A -D -v -i local.therightmac.app.FinderExtension` ile listeleyip /Applications dışındakileri `pluginkit -r <yol>` ile kaldırın ve `killall Finder` çalıştırın.
+Derleme klasöründe kalan bir kopya da Finder'a kaydolursa menü öğeleri **iki kez** görünür. Bu yüzden uygulama kopyalanmaz, taşınır (`mv`) ve derleme kopyasının kaydı silinir (`pluginkit -r`). Yine de çift görünürse kayıtlı kopyaları `pluginkit -m -A -D -v -i com.oguzkaragoz.therightmac.FinderExtension` ile listeleyip /Applications dışındakileri `pluginkit -r <yol>` ile kaldırın ve `killall Finder` çalıştırın.
 
 Menü görünmezse: Sistem Ayarları → Genel → Giriş Öğeleri ve Uzantılar → Dosya Sağlayıcı / Finder uzantıları bölümünden etkinleştir, ya da `killall Finder` çalıştır.
 
@@ -76,6 +76,18 @@ TEAM_ID=<TEAM_ID> NOTARY_PROFILE=therightmac Tools/release.sh 1.2
 | `NOTARY_API_KEY_P8_BASE64` | App Store Connect → Users and Access → Integrations → API anahtarı (.p8), base64 |
 | `NOTARY_API_KEY_ID` | Key ID |
 | `NOTARY_API_ISSUER_ID` | Issuer ID |
+| `SPARKLE_PRIVATE_KEY` | Güncelleme imza anahtarı (aşağıya bak) |
+
+### Uygulama içi güncellemeler (GitHub sürümü)
+
+GitHub sürümü güncellemeleri **Sparkle** ile alır: uygulama `https://github.com/Tetracon05/TheRightMac/releases/latest/download/appcast.xml` akışını denetler, yeni sürüm varsa indirir, imzasını doğrular ve kurar. Ayarlar ▸ Genel'de "Güncellemeleri otomatik denetle" ve "Şimdi Denetle", uygulama menüsünde "Güncellemeleri Denetle…" bulunur. App Store sürümünde Sparkle yoktur; güncellemeleri App Store yapar.
+
+Her güncelleme zip'i bir **EdDSA anahtarıyla** imzalanır; uygulama yalnızca bu anahtarla imzalanmış güncellemeyi kurar. Genel anahtar `project.yml`'deki `SPARKLE_PUBLIC_KEY`'dedir, özel anahtar bu Mac'in anahtar zincirindedir. **Özel anahtarı kaybetmeyin**: kaybolursa mevcut kullanıcılara bir daha güncelleme gönderilemez. CI için dışa aktarıp gizli değişken yapın:
+
+```bash
+build/dd/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_keys -x sparkle_private_key
+gh secret set SPARKLE_PRIVATE_KEY --env release < sparkle_private_key && rm sparkle_private_key
+```
 
 Not: Team ID değişirse ayar klasörü (`<TEAM_ID>.local.therightmac`) de değişir; o sürümle ilk açılışta menü düzeni varsayılana döner.
 

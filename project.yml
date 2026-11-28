@@ -1,6 +1,6 @@
 name: TheRightMac
 options:
-  bundleIdPrefix: local.therightmac
+  bundleIdPrefix: com.oguzkaragoz
   deploymentTarget:
     macOS: "13.0"
 settings:
@@ -12,6 +12,11 @@ settings:
     MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_HARDENED_RUNTIME: YES
+packages:
+  # Yalnızca GitHub sürümünde: uygulama içi güncellemeler. App Store sürümü kendi güncellemesini yapar.
+  Sparkle:
+    url: https://github.com/sparkle-project/Sparkle
+    from: 2.6.0
 targets:
   TheRightMac:
     type: application
@@ -28,14 +33,22 @@ targets:
         # Sistemin kendi metinleri (Hakkında, Çık, Vazgeç…) için desteklenen diller.
         CFBundleLocalizations: [en, tr]
         TRMAppGroup: $(DEVELOPMENT_TEAM).local.therightmac
+        # Sparkle: güncelleme akışı GitHub Releases'teki en son sürümün appcast.xml'i.
+        SUFeedURL: https://github.com/Tetracon05/TheRightMac/releases/latest/download/appcast.xml
+        SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
+        SUEnableAutomaticChecks: true
+        # Sandbox'lı uygulamada kurulum Sparkle'ın XPC hizmetiyle yapılır.
+        SUEnableInstallerLauncherService: true
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: local.therightmac.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.oguzkaragoz.therightmac
         CODE_SIGN_ENTITLEMENTS: App/App.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SPARKLE_PUBLIC_KEY: Mj6HQMaZtuiimCalpyBNLEzCq+G0TjIka8SlYmWzO/E=
     dependencies:
       - target: FinderExtension
         embed: true
+      - package: Sparkle
   FinderExtension:
     type: app-extension
     platform: macOS
@@ -53,5 +66,5 @@ targets:
           NSExtensionAttributes: {}
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: local.therightmac.app.FinderExtension
+        PRODUCT_BUNDLE_IDENTIFIER: com.oguzkaragoz.therightmac.FinderExtension
         CODE_SIGN_ENTITLEMENTS: FinderExtension/FinderExtension.entitlements

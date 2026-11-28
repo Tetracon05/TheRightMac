@@ -6,6 +6,7 @@ import Combine
 struct TheRightMacApp: App {
     /// Tüm pencereler aynı ayar durumunu paylaşır; dil değişince hepsi birlikte yenilenir.
     @StateObject private var model = MenuConfigModel()
+    @StateObject private var updater = UpdaterModel()
 
     var body: some Scene {
         WindowGroup {
@@ -15,11 +16,17 @@ struct TheRightMacApp: App {
         .windowResizability(.contentSize)
         .commands {
             SettingsCommand(model: model)
+            if UpdaterModel.isAvailable {
+                CommandGroup(after: .appInfo) {
+                    CheckForUpdatesButton(updater: updater)
+                }
+            }
         }
 
         Window("TheRightMac", id: "settings") {
             SettingsView()
                 .environmentObject(model)
+                .environmentObject(updater)
         }
         .defaultSize(width: 520, height: 640)
     }

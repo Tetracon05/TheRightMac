@@ -26,6 +26,7 @@ struct SettingsView: View {
 
 struct GeneralSettingsView: View {
     @EnvironmentObject private var model: MenuConfigModel
+    @EnvironmentObject private var updater: UpdaterModel
     @State private var extensionEnabled = FIFinderSyncController.isExtensionEnabled
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -74,6 +75,10 @@ struct GeneralSettingsView: View {
                     Spacer()
                     Button(Loc.s("Menüyü Özelleştir…", "Customize Menu…")) { model.settingsTab = .menu }
                 }
+            }
+
+            if UpdaterModel.isAvailable {
+                UpdateSettingsSection(updater: updater)
             }
 
             Section {

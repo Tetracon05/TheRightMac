@@ -12,9 +12,11 @@
 #   NOTARY_PROFILE   Yerel Mac: `xcrun notarytool store-credentials <ad>` ile kaydedilen profil adı.
 #   NOTARY_KEY_PATH, NOTARY_KEY_ID, NOTARY_ISSUER_ID
 #                    CI: App Store Connect API anahtarı (.p8 dosyası, Key ID, Issuer ID).
-#   BUILD_NUMBER     CFBundleVersion. Varsayılan 1.
+#   BUILD_NUMBER     CFBundleVersion. Varsayılan sürümün kendisi (Sparkle sürümleri bununla karşılaştırır).
+#   SPARKLE_KEY_FILE Güncelleme imza anahtarı dosyası (CI). Yoksa anahtar zincirindeki anahtar kullanılır.
+#   GITHUB_REPOSITORY  owner/repo; appcast'teki indirme adresi için. Varsayılan Tetracon05/TheRightMac.
 #
-# Çıktı: dist/TheRightMac-<sürüm>.zip ve .sha256
+# Çıktı: dist/TheRightMac-<sürüm>.zip, .sha256 ve appcast.xml (Sparkle güncelleme akışı)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -23,10 +25,11 @@ die() { echo "hata: $*" >&2; exit 1; }
 : "${TEAM_ID:?TEAM_ID gerekli (developer.apple.com → Account → Membership details)}"
 SIGN_IDENTITY="${SIGN_IDENTITY:-Developer ID Application}"
 NOTARIZE="${NOTARIZE:-1}"
-BUILD_NUMBER="${BUILD_NUMBER:-1}"
 VERSION="${1:-$(sed -n 's/^ *MARKETING_VERSION: *"\{0,1\}\([^"]*\)"\{0,1\}$/\1/p' project.yml | head -1)}"
 VERSION="${VERSION#v}"
 [[ -n "$VERSION" ]] || die "sürüm belirlenemedi; argüman olarak verin (ör. 1.2)"
+BUILD_NUMBER="${BUILD_NUMBER:-$VERSION}"
+REPO="${GITHUB_REPOSITORY:-Tetracon05/TheRightMac}"
 
 # Notarize kimlik bilgileri
 NOTARY_AUTH=()
@@ -82,6 +85,26 @@ xcodebuild -project TheRightMac.xcodeproj -scheme TheRightMac -configuration Rel
 [[ -d "$APP" ]] || die "derleme başarısız"
 pluginkit -r "$APPEX" 2>/dev/null || true
 
+# Sparkle'ın yardımcı programları kendi imzalarıyla gelir; notarize ve sandbox'lı kurulum için
+# hepsi bizim sertifikamızla, güçlendirilmiş çalışma ortamı ve zaman damgasıyla yeniden imzalanmalı.
+SPK="$APP/Contents/Frameworks/Sparkle.framework"
+if [[ -d "$SPK" ]]; then
+    echo "==> Sparkle yeniden imzalanıyor"
+    IDENTITY_HASH="$(security find-identity -v -p codesigning | grep "\"$SIGN_IDENTITY" | head -1 | awk '{print $2}')"
+    [[ -n "$IDENTITY_HASH" ]] || die "imza kimliği bulunamadı: $SIGN_IDENTITY"
+    sign() { codesign -f -s "$IDENTITY_HASH" -o runtime --timestamp "$@"; }
+    APP_ENTS="$DD/app.entitlements.plist"
+    codesign -d --entitlements - --xml "$APP" > "$APP_ENTS" 2>/dev/null
+    for item in "$SPK/Versions/B/XPCServices/Installer.xpc" \
+                "$SPK/Versions/B/XPCServices/Downloader.xpc" \
+                "$SPK/Versions/B/Autoupdate" \
+                "$SPK/Versions/B/Updater.app"; do
+        [[ -e "$item" ]] && sign --preserve-metadata=entitlements "$item"
+    done
+    sign "$SPK"
+    sign --entitlements "$APP_ENTS" "$APP"
+fi
+
 echo "==> İmza denetimi"
 codesign --verify --deep --strict --verbose=2 "$APP"
 for target in "$APP" "$APPEX"; do
@@ -117,4 +140,36 @@ fi
 
 ditto -c -k --keepParent "$APP" "$ZIP"
 (cd dist && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256")
+
+# Sparkle güncelleme akışı: zip'i EdDSA ile imzala, appcast.xml yaz.
+# Akış adresi (SUFeedURL) her zaman en son Release'teki appcast.xml'i gösterir.
+SIGN_UPDATE="$DD/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
+if [[ -x "$SIGN_UPDATE" ]]; then
+    echo "==> Güncelleme akışı (appcast.xml)"
+    if [[ -n "${SPARKLE_KEY_FILE:-}" ]]; then
+        sig="$("$SIGN_UPDATE" --ed-key-file "$SPARKLE_KEY_FILE" "$ZIP")"
+    else
+        sig="$("$SIGN_UPDATE" "$ZIP")"
+    fi
+    [[ "$sig" == *edSignature* ]] || die "güncelleme imzalanamadı: $sig"
+    url="https://github.com/$REPO/releases/download/v$VERSION/$(basename "$ZIP")"
+    cat > dist/appcast.xml <<XML
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>TheRightMac</title>
+    <item>
+      <title>$VERSION</title>
+      <pubDate>$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")</pubDate>
+      <link>https://github.com/$REPO/releases/tag/v$VERSION</link>
+      <sparkle:version>$BUILD_NUMBER</sparkle:version>
+      <sparkle:shortVersionString>$VERSION</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <enclosure url="$url" type="application/octet-stream" $sig/>
+    </item>
+  </channel>
+</rss>
+XML
+    plutil -lint dist/appcast.xml >/dev/null 2>&1 || xmllint --noout dist/appcast.xml
+fi
 echo "==> Hazır: $ZIP"
