@@ -132,7 +132,17 @@ rm -f "$ZIP" "$ZIP.sha256"
 if [[ "$NOTARIZE" == "1" ]]; then
     echo "==> Notarize (birkaç dakika sürebilir)"
     ditto -c -k --keepParent "$APP" "$ZIP"
-    out="$(xcrun notarytool submit "$ZIP" "${NOTARY_AUTH[@]}" --wait --output-format json)"
+    # Yükleme/ağ hatasında set -e betiği sessizce bitirmesin; çıktıyı göster.
+    # Geçici ağ hatalarına karşı bir kez yeniden dener.
+    out=""
+    for attempt in 1 2; do
+        if out="$(xcrun notarytool submit "$ZIP" "${NOTARY_AUTH[@]}" --wait --output-format json 2>&1)"; then
+            break
+        fi
+        echo "notarytool başarısız (deneme $attempt): $out" >&2
+        [[ $attempt == 2 ]] && die "notarize gönderilemedi"
+        sleep 10
+    done
     status="$(plutil -extract status raw - <<<"$out" 2>/dev/null || echo unknown)"
     id="$(plutil -extract id raw - <<<"$out" 2>/dev/null || echo "")"
     if [[ "$status" != "Accepted" ]]; then
