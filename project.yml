@@ -23,7 +23,11 @@ targets:
   TheRightMac:
     type: application
     platform: macOS
-    sources: [App, Shared]
+    sources:
+      - path: App
+        # Öbür sürümün Info.plist'i kaynak olarak kopyalanmasın (App Store doğrulaması reddeder).
+        excludes: [Info-AppStore.plist, AppStore.entitlements]
+      - Shared
     info:
       path: App/Info.plist
       properties:
@@ -54,7 +58,11 @@ targets:
   FinderExtension:
     type: app-extension
     platform: macOS
-    sources: [FinderExtension, Shared]
+    sources:
+      - path: FinderExtension
+        # Öbür sürümün Info.plist'i kaynak olarak kopyalanmasın (App Store doğrulaması reddeder).
+        excludes: [Info-AppStore.plist, AppStore.entitlements]
+      - Shared
     info:
       path: FinderExtension/Info.plist
       properties:
@@ -76,7 +84,11 @@ targets:
   TheRightMacAppStore:
     type: application
     platform: macOS
-    sources: [App, Shared]
+    sources:
+      - path: App
+        # Öbür sürümün Info.plist'i kaynak olarak kopyalanmasın (App Store doğrulaması reddeder).
+        excludes: [Info.plist, App.entitlements]
+      - Shared
     info:
       path: App/Info-AppStore.plist
       properties:
@@ -107,7 +119,11 @@ targets:
   FinderExtensionAppStore:
     type: app-extension
     platform: macOS
-    sources: [FinderExtension, Shared]
+    sources:
+      - path: FinderExtension
+        # Öbür sürümün Info.plist'i kaynak olarak kopyalanmasın (App Store doğrulaması reddeder).
+        excludes: [Info.plist, FinderExtension.entitlements]
+      - Shared
     info:
       path: FinderExtension/Info-AppStore.plist
       properties:
@@ -115,6 +131,8 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         TRMAppGroup: $(DEVELOPMENT_TEAM).local.therightmac
+        # App Store doğrulaması uzantıda bu anahtarı istiyor.
+        LSUIElement: true
         NSExtension:
           NSExtensionPointIdentifier: com.apple.FinderSync
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FinderSync

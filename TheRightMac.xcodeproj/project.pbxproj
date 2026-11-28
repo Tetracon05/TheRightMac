@@ -10,7 +10,6 @@
 		0183B4837511FA4987A5EB8B /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EED87C9BB5E30E98EB43E06 /* Updater.swift */; };
 		02DE5DF3620D7B1804A21A09 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0277684F623D6F5C32FC506 /* main.swift */; };
 		088B46B83B4E8E09A6178695 /* MenuAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC426A08BBBAA7F10234CDA4 /* MenuAction.swift */; };
-		0A776E54E2217E4BAA8310EF /* Info-AppStore.plist in Resources */ = {isa = PBXBuildFile; fileRef = 4EFA8B7917BF3D7232D1D0AB /* Info-AppStore.plist */; };
 		0CCC2AFC25697AE03485276F /* FileAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = D3CF62A2906FDA1C747F62BD /* FileAccess.swift */; };
 		0F31389C55A28B5C9A8CB898 /* MenuConfigModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = EC482C29C1F93E3819C35F27 /* MenuConfigModel.swift */; };
 		12048E496707C283BB0E06BD /* MenuAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC426A08BBBAA7F10234CDA4 /* MenuAction.swift */; };
@@ -59,9 +58,7 @@
 		D56383E16FDF939A7631ED79 /* Blank.pptx in Resources */ = {isa = PBXBuildFile; fileRef = 516A94E619CCDCA3D8A4EBCA /* Blank.pptx */; };
 		D6DAF364F135FE7BAC0B2922 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2EC321C8EDF8B21A1299CAA /* Localization.swift */; };
 		D8C20FB83BBD49AAE538A382 /* Blank.xlsx in Resources */ = {isa = PBXBuildFile; fileRef = 0191B95ED96D1352228219A3 /* Blank.xlsx */; };
-		D97D315259D9D60517389063 /* Info-AppStore.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5AD3447CF1C56EF6E449A8A1 /* Info-AppStore.plist */; };
 		E330998E4AA9FF9116C8F391 /* Blank-en.xlsx in Resources */ = {isa = PBXBuildFile; fileRef = 6B9A8D74CEEBEBCC9D79FBE8 /* Blank-en.xlsx */; };
-		E5066E5DCCF2286A5A82063B /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5B342D524DD30A9189539FCC /* Info.plist */; };
 		E7751F02FD9D46CE306DB38C /* FinderExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BDA75DE06CD8A663E3E56310 /* FinderExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E8E3CC96F2F0BD1B49A4CF19 /* MenuConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D9D8D70C3963B726E89DCB /* MenuConfig.swift */; };
 		EA4FF83880344F7477CB4457 /* MenuAction.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC426A08BBBAA7F10234CDA4 /* MenuAction.swift */; };
@@ -69,7 +66,6 @@
 		F6B2EBF38C71745D1DC7FA1C /* InstallLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C2029445E3D3D6CC644802 /* InstallLocation.swift */; };
 		F6FC2E743C07182C84895F6C /* MenuOutlineView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D2A995CF43C1DFCEF567FA /* MenuOutlineView.swift */; };
 		F7A6E51A4BEEA970C20A516A /* Blank.pptx in Resources */ = {isa = PBXBuildFile; fileRef = 516A94E619CCDCA3D8A4EBCA /* Blank.pptx */; };
-		FDEC2147F435E6DA0EE0EBA1 /* Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 382D2E5295BAD10FDE478E08 /* Info.plist */; };
 		FF861303FF192E06B5CDF1C0 /* FileOperations.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6749015F7C260EEBE876959F /* FileOperations.swift */; };
 		FFFE98B42D254FBD5DEAB08A /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2EC321C8EDF8B21A1299CAA /* Localization.swift */; };
 /* End PBXBuildFile section */
@@ -440,7 +436,6 @@
 				5268839F84906504A509A467 /* Blank.docx in Resources */,
 				6BB3894FD02C0EDF51571DDA /* Blank.pptx in Resources */,
 				316C16BDD5B5870BBCE8F9A4 /* Blank.xlsx in Resources */,
-				0A776E54E2217E4BAA8310EF /* Info-AppStore.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -449,7 +444,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				AE97F5D0478D9FB306FDB39A /* AppIcon.icon in Resources */,
-				FDEC2147F435E6DA0EE0EBA1 /* Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -469,7 +463,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				98F32312277A209943329C98 /* AppIcon.icon in Resources */,
-				D97D315259D9D60517389063 /* Info-AppStore.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -481,7 +474,6 @@
 				17026488BC2233431F5C461F /* Blank.docx in Resources */,
 				D56383E16FDF939A7631ED79 /* Blank.pptx in Resources */,
 				D8C20FB83BBD49AAE538A382 /* Blank.xlsx in Resources */,
-				E5066E5DCCF2286A5A82063B /* Info.plist in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
