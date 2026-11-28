@@ -9,6 +9,10 @@
 #   NOTARY_API_ISSUER_ID          Issuer ID
 #   SPARKLE_PRIVATE_KEY           Güncelleme imza anahtarı (generate_keys -x ile dışa aktarılan dosyanın içeriği)
 #
+# Gizli değişkenler eklenene kadar iş çalışmaz: hazır olunca Settings → Secrets and variables →
+# Actions → Variables'a CI_RELEASE = true ekleyin. (Bu Mac'te Tools/release.sh ile yayınlanan
+# sürümlerde iş atlanır.)
+#
 # "release" ortamına koruma kuralı ekleyin (yalnızca v* etiketleri) ki gizli değişkenler
 # çatallardan (fork) gelen pull request'lere hiçbir zaman açılmasın.
 name: Release
@@ -31,6 +35,7 @@ concurrency:
 
 jobs:
   release:
+    if: vars.CI_RELEASE == 'true'
     runs-on: macos-26
     environment: release
     timeout-minutes: 45

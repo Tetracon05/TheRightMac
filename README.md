@@ -66,7 +66,7 @@ TEAM_ID=<TEAM_ID> NOTARY_PROFILE=therightmac Tools/release.sh 1.2
 
 Çıktı `dist/TheRightMac-1.2.zip` (+ `.sha256`). Notarize olmadan denemek için: `SIGN_IDENTITY="Apple Development" NOTARIZE=0`.
 
-**GitHub Actions** (`.github/workflows/release.yml`): `v1.2` gibi bir etiket gönderilince derler, imzalar, notarize eder ve GitHub Release'e yükler. Depoda **Settings → Environments → release** ortamını oluşturup yalnızca `v*` etiketlerine izin verin ve şu gizli değişkenleri ekleyin:
+**GitHub Actions** (`.github/workflows/release.yml`, gizli değişkenler eklendikten sonra **Settings → Secrets and variables → Actions → Variables**'a `CI_RELEASE = true` ekleyince etkinleşir): `v1.2` gibi bir etiket gönderilince derler, imzalar, notarize eder ve GitHub Release'e yükler. Depoda **Settings → Environments → release** ortamını oluşturup yalnızca `v*` etiketlerine izin verin ve şu gizli değişkenleri ekleyin:
 
 | Ad | İçerik |
 |---|---|
