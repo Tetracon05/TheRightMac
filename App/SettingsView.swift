@@ -33,7 +33,7 @@ struct GeneralSettingsView: View {
     private var version: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "?"
         let b = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "?"
-        return "\(v) (\(b))"
+        return b == v || b == "?" ? v : "\(v) (\(b))"
     }
 
     var body: some View {
