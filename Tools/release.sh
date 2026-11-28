@@ -74,6 +74,8 @@ xcodegen generate --quiet
 rm -rf "$DD"
 xcodebuild -project TheRightMac.xcodeproj -scheme TheRightMac -configuration Release \
     -derivedDataPath "$DD" \
+    -destination "generic/platform=macOS" \
+    ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
     DEVELOPMENT_TEAM="$TEAM_ID" \
     CODE_SIGN_STYLE=Manual \
     CODE_SIGN_IDENTITY="$SIGN_IDENTITY" \
@@ -90,7 +92,10 @@ pluginkit -r "$APPEX" 2>/dev/null || true
 SPK="$APP/Contents/Frameworks/Sparkle.framework"
 if [[ -d "$SPK" ]]; then
     echo "==> Sparkle yeniden imzalanıyor"
-    IDENTITY_HASH="$(security find-identity -v -p codesigning | grep "\"$SIGN_IDENTITY" | head -1 | awk '{print $2}')"
+    # Developer ID'de başka takımın sertifikası seçilmesin (Sparkle'ın XPC'leri uygulamayla aynı takımdan olmalı).
+    id_pattern="\"$SIGN_IDENTITY"
+    [[ "$SIGN_IDENTITY" == Developer\ ID* ]] && id_pattern="\"$SIGN_IDENTITY: .*($TEAM_ID)\""
+    IDENTITY_HASH="$(security find-identity -v -p codesigning | grep "$id_pattern" | head -1 | awk '{print $2}')"
     [[ -n "$IDENTITY_HASH" ]] || die "imza kimliği bulunamadı: $SIGN_IDENTITY"
     sign() { codesign -f -s "$IDENTITY_HASH" -o runtime --timestamp "$@"; }
     APP_ENTS="$DD/app.entitlements.plist"
@@ -104,6 +109,12 @@ if [[ -d "$SPK" ]]; then
     sign "$SPK"
     sign --entitlements "$APP_ENTS" "$APP"
 fi
+
+# Hem Apple Silicon hem Intel Mac'lerde çalışmalı.
+for bin in "$APP/Contents/MacOS/TheRightMac" "$APPEX/Contents/MacOS/FinderExtension"; do
+    archs="$(lipo -archs "$bin")"
+    [[ "$archs" == *arm64* && "$archs" == *x86_64* ]] || die "evrensel değil ($archs): $bin"
+done
 
 echo "==> İmza denetimi"
 codesign --verify --deep --strict --verbose=2 "$APP"
@@ -143,8 +154,10 @@ ditto -c -k --keepParent "$APP" "$ZIP"
 
 # Sparkle güncelleme akışı: zip'i EdDSA ile imzala, appcast.xml yaz.
 # Akış adresi (SUFeedURL) her zaman en son Release'teki appcast.xml'i gösterir.
-SIGN_UPDATE="$DD/SourcePackages/artifacts/sparkle/Sparkle/bin/sign_update"
-if [[ -x "$SIGN_UPDATE" ]]; then
+# appcast.xml'siz bir sürüm tüm kullanıcıların güncellemesini keser; araç bulunamazsa dur.
+SIGN_UPDATE="$(find "$DD/SourcePackages/artifacts" -type f -name sign_update -perm -u+x 2>/dev/null | head -1)"
+[[ -n "$SIGN_UPDATE" ]] || die "Sparkle sign_update bulunamadı; appcast.xml yazılamaz"
+{
     echo "==> Güncelleme akışı (appcast.xml)"
     if [[ -n "${SPARKLE_KEY_FILE:-}" ]]; then
         sig="$("$SIGN_UPDATE" --ed-key-file "$SPARKLE_KEY_FILE" "$ZIP")"
@@ -170,6 +183,6 @@ if [[ -x "$SIGN_UPDATE" ]]; then
   </channel>
 </rss>
 XML
-    plutil -lint dist/appcast.xml >/dev/null 2>&1 || xmllint --noout dist/appcast.xml
-fi
+    xmllint --noout dist/appcast.xml
+}
 echo "==> Hazır: $ZIP"
