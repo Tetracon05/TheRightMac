@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Finder Sync uzantıları sandbox içinde çalışmak zorunda. -->
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- Sağ tık menüsünden seçilen klasörler "kullanıcı seçimi" sayılmadığı için,
+	     klasörlerde dosya oluşturabilmek adına tüm diske okuma/yazma istisnası. -->
+	<key>com.apple.security.temporary-exception.files.absolute-path.read-write</key>
+	<array>
+		<string>/</string>
+	</array>
+	<!-- Ayarlar (menu.json) uygulama ile uzantı arasında bu ortak klasörde paylaşılır. -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>$(DEVELOPMENT_TEAM).local.therightmac</string>
+	</array>
+</dict>
+</plist>

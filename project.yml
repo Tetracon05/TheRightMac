@@ -1,0 +1,57 @@
+name: TheRightMac
+options:
+  bundleIdPrefix: local.therightmac
+  deploymentTarget:
+    macOS: "13.0"
+settings:
+  base:
+    DEVELOPMENT_TEAM: 9B6GHG6F78
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: "Apple Development"
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_HARDENED_RUNTIME: YES
+targets:
+  TheRightMac:
+    type: application
+    platform: macOS
+    sources: [App, Shared]
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: TheRightMac
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        NSPrincipalClass: NSApplication
+        # Sistemin kendi metinleri (Hakkında, Çık, Vazgeç…) için desteklenen diller.
+        CFBundleLocalizations: [en, tr]
+        TRMAppGroup: $(DEVELOPMENT_TEAM).local.therightmac
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.therightmac.app
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    dependencies:
+      - target: FinderExtension
+        embed: true
+  FinderExtension:
+    type: app-extension
+    platform: macOS
+    sources: [FinderExtension, Shared]
+    info:
+      path: FinderExtension/Info.plist
+      properties:
+        CFBundleDisplayName: TheRightMac
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        TRMAppGroup: $(DEVELOPMENT_TEAM).local.therightmac
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.FinderSync
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FinderSync
+          NSExtensionAttributes: {}
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.therightmac.app.FinderExtension
+        CODE_SIGN_ENTITLEMENTS: FinderExtension/FinderExtension.entitlements
