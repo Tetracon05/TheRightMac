@@ -169,13 +169,17 @@ fi
 ditto -c -k --keepParent "$APP" "$ZIP"
 (cd dist && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256")
 
-# İlk kurulum için DMG: uygulama ve Uygulamalar kısayolu (sürükle-bırak).
+# İlk kurulum için DMG: arka planlı, uygulama ve Uygulamalar kısayolu yan yana (sürükle-bırak).
+# Pencere düzeni Tools/dmg/settings.py'de; dmgbuild Finder'ı kullanmadan yazar (CI'da da çalışır).
 echo "==> DMG"
-STAGE="$DD/dmg"
-rm -rf "$STAGE" && mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/TheRightMac.app"
-ln -s /Applications "$STAGE/Applications"
-hdiutil create -volname "TheRightMac" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
+TOOLS_VENV="build/tools-venv"
+if [[ ! -x "$TOOLS_VENV/bin/dmgbuild" ]]; then
+    python3 -m venv "$TOOLS_VENV"
+    "$TOOLS_VENV/bin/pip" install -q "dmgbuild>=1.6,<2"
+fi
+"$TOOLS_VENV/bin/dmgbuild" -s Tools/dmg/settings.py \
+    -D app="$APP" -D icon="$APP/Contents/Resources/AppIcon.icns" -D background=Tools/dmg/background.tiff \
+    "TheRightMac" "$DMG" >/dev/null
 codesign -s "$IDENTITY_HASH" --timestamp "$DMG"
 if [[ "$NOTARIZE" == "1" ]]; then
     echo "==> Notarize: DMG"
