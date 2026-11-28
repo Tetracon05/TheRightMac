@@ -9,6 +9,8 @@ settings:
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: "Apple Development"
     SWIFT_VERSION: "5.0"
+    # App Store sürümünün paket kimliği (yerel denemede başka bir kimlikle geçersiz kılınabilir).
+    APP_STORE_BUNDLE_ID: com.oguzkaragoz.therightmac
     MARKETING_VERSION: "1.1.3"
     CURRENT_PROJECT_VERSION: "1.1.3"
     ENABLE_HARDENED_RUNTIME: YES
@@ -68,3 +70,85 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.oguzkaragoz.therightmac.FinderExtension
         CODE_SIGN_ENTITLEMENTS: FinderExtension/FinderExtension.entitlements
+
+  # --- App Store sürümü: Sparkle yok, taşıma sorusu yok, tüm diske erişim istisnası yok. ---
+  # Dosya eylemleri kullanıcının bir kez seçtiği klasörle çalışır (FinderExtension/FileAccess.swift).
+  TheRightMacAppStore:
+    type: application
+    platform: macOS
+    sources: [App, Shared]
+    info:
+      path: App/Info-AppStore.plist
+      properties:
+        CFBundleDisplayName: TheRightMac
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        NSPrincipalClass: NSApplication
+        CFBundleLocalizations: [en, tr]
+        TRMAppGroup: $(DEVELOPMENT_TEAM).local.therightmac
+        # Yalnızca SHA-256 özeti (şifreleme değil); ihracat beyanı gerekmez.
+        ITSAppUsesNonExemptEncryption: false
+    settings:
+      base:
+        PRODUCT_NAME: TheRightMac
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_STORE_BUNDLE_ID)
+        CODE_SIGN_ENTITLEMENTS: App/AppStore.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APPSTORE
+    dependencies:
+      - target: FinderExtensionAppStore
+        embed: true
+      - target: TheRightMacHelper
+        embed: true
+        copy:
+          destination: wrapper
+          subpath: Contents/Library/LoginItems
+  FinderExtensionAppStore:
+    type: app-extension
+    platform: macOS
+    sources: [FinderExtension, Shared]
+    info:
+      path: FinderExtension/Info-AppStore.plist
+      properties:
+        CFBundleDisplayName: TheRightMac
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        TRMAppGroup: $(DEVELOPMENT_TEAM).local.therightmac
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.FinderSync
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FinderSync
+          NSExtensionAttributes: {}
+    settings:
+      base:
+        PRODUCT_NAME: FinderExtension
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_STORE_BUNDLE_ID).FinderExtension
+        CODE_SIGN_ENTITLEMENTS: FinderExtension/AppStore.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APPSTORE
+  # App Store yardımcısı: pencere açmaz; klasör iznini ister ve uzantının dosya işlerini yapar.
+  TheRightMacHelper:
+    type: application
+    platform: macOS
+    sources:
+      - Helper
+      - Shared
+      - path: FinderExtension/Templates
+        buildPhase: resources
+    info:
+      path: Helper/Info.plist
+      properties:
+        CFBundleDisplayName: TheRightMac Helper
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSUIElement: true
+        TRMAppGroup: $(DEVELOPMENT_TEAM).local.therightmac
+        CFBundleURLTypes:
+          - CFBundleURLName: $(PRODUCT_BUNDLE_IDENTIFIER)
+            CFBundleURLSchemes: [therightmac-helper]
+    settings:
+      base:
+        PRODUCT_NAME: TheRightMac Helper
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_STORE_BUNDLE_ID).Helper
+        CODE_SIGN_ENTITLEMENTS: Helper/Helper.entitlements
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) APPSTORE
+        SKIP_INSTALL: YES

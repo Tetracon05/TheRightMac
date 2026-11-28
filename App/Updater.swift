@@ -1,7 +1,7 @@
 import SwiftUI
 import Combine
 
-#if canImport(Sparkle)
+#if canImport(Sparkle) && !APPSTORE
 import Sparkle
 
 /// GitHub sürümünün uygulama içi güncelleyicisi (Sparkle).

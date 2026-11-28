@@ -21,7 +21,8 @@ enum InstallLocation {
     }
 
     static func offerMoveIfNeeded() {
-        #if DEBUG
+        // App Store kurulumu zaten Uygulamalar'a yapılır; kendini taşıyan kod orada olmamalı.
+        #if DEBUG || APPSTORE
         return
         #else
         guard !isInApplications else { return }

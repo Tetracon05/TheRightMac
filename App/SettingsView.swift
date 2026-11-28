@@ -81,6 +81,10 @@ struct GeneralSettingsView: View {
                 UpdateSettingsSection(updater: updater)
             }
 
+            #if APPSTORE
+            FileAccessSection()
+            #endif
+
             Section {
                 LabeledContent(Loc.s("Sürüm", "Version"), value: version)
             }
@@ -93,6 +97,48 @@ struct GeneralSettingsView: View {
         .onReceive(timer) { _ in extensionEnabled = FIFinderSyncController.isExtensionEnabled }
     }
 }
+
+#if APPSTORE
+/// App Store sürümü: Finder uzantısının dosya eylemleri için kullanıcının verdiği klasör izni.
+/// İzni uzantı kendisi ister ve saklar (bkz. FinderExtension/FileAccess.swift); burada yalnızca sıfırlanır.
+struct FileAccessSection: View {
+    @State private var count = Self.grantedCount()
+
+    private static var defaults: UserDefaults? { MenuConfigStore.groupID.flatMap { UserDefaults(suiteName: $0) } }
+    private static func grantedCount() -> Int { (defaults?.array(forKey: "grantedFolderBookmarks") as? [Data])?.count ?? 0 }
+
+    private let refresh = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
+
+    /// TheRightMac.app/Contents/Library/LoginItems/TheRightMac Helper.app
+    private static var helperURL: URL {
+        Bundle.main.bundleURL.appendingPathComponent("Contents/Library/LoginItems/TheRightMac Helper.app")
+    }
+
+    var body: some View {
+        Section {
+            HStack {
+                Text(count > 0 ? Loc.s("Dosya erişimi: izin verildi", "File access: granted")
+                               : Loc.s("Dosya erişimi: ilk dosya işleminde sorulur", "File access: asked on first file action"))
+                Spacer()
+                Button(count > 0 ? Loc.s("Başka Klasör Ekle…", "Add Folder…") : Loc.s("İzin Ver…", "Grant Access…")) {
+                    // İzni yardımcı ister ve saklar; uzantı da dosya işlerini ona gönderir.
+                    let cfg = NSWorkspace.OpenConfiguration()
+                    cfg.activates = true
+                    NSWorkspace.shared.open([URL(string: "\(FileRequest.helperScheme)://grant")!],
+                                            withApplicationAt: Self.helperURL, configuration: cfg)
+                }
+                Button(Loc.s("Sıfırla", "Reset")) {
+                    Self.defaults?.removeObject(forKey: "grantedFolderBookmarks")
+                    count = Self.grantedCount()
+                }
+                .disabled(count == 0)
+            }
+        }
+        .onAppear { count = Self.grantedCount() }
+        .onReceive(refresh) { _ in count = Self.grantedCount() }
+    }
+}
+#endif
 
 struct SaveFailedNote: View {
     /// Dil değişince yeniden çizilsin diye modele bağlı.
