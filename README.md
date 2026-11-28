@@ -14,8 +14,8 @@ Finder'ın sağ tık menüsüne özelleştirilebilir kısayollar ekler. / Adds c
 
 ## Kurulum
 
-1. [Releases](https://github.com/Tetracon05/TheRightMac/releases/latest) sayfasından `TheRightMac-x.y.zip` dosyasını indirip açın.
-2. **TheRightMac**'i **Uygulamalar** klasörüne taşıyıp açın.
+1. [Releases](https://github.com/Tetracon05/TheRightMac/releases/latest) sayfasından `TheRightMac-x.y.dmg` dosyasını indirip açın.
+2. **TheRightMac**'i **Uygulamalar** kısayoluna sürükleyin, sonra Uygulamalar'dan açın.
 3. **Uzantıyı Etkinleştir**'e tıklayın (Sistem Ayarları → Genel → Giriş Öğeleri ve Uzantılar).
 
 macOS 13 veya üstü gerekir.
@@ -26,4 +26,4 @@ Finder'da bir klasörün boş alanına ya da seçili öğelere sağ tıklayın. 
 
 Masaüstü ya da Belgeler gibi klasörlerde ilk kullanımda macOS erişim izni sorabilir; izin verin.
 
-Menü öğeleri iki kez görünüyorsa uygulamanın eski bir kopyasını silip `killall Finder` çalıştırın.
+Uygulamayı Uygulamalar klasörü dışından açarsanız taşımayı önerir; menünün düzgün çalışması ve güncellemeler için taşıyın. Menü öğeleri yine de iki kez görünüyorsa uygulamanın eski kopyasını silip `killall Finder` çalıştırın.

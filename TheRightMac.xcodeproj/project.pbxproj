@@ -23,6 +23,7 @@
 		98F32312277A209943329C98 /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 56E13D1CBF25110BE26DCCBF /* AppIcon.icon */; };
 		9D04748385C2199AEF49B913 /* TheRightMacApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1934445E487BD7F5F684A66D /* TheRightMacApp.swift */; };
 		A9258622E4DA1FBFA21E6EC7 /* Localization.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2EC321C8EDF8B21A1299CAA /* Localization.swift */; };
+		AE2E0D6BBEC8E8E49C03D580 /* InstallLocation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39C2029445E3D3D6CC644802 /* InstallLocation.swift */; };
 		D0E16D2D77887287DF6B6B6A /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = 345C5FF36E0766D7FAB2B7E0 /* Sparkle */; };
 		E7751F02FD9D46CE306DB38C /* FinderExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BDA75DE06CD8A663E3E56310 /* FinderExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		E8E3CC96F2F0BD1B49A4CF19 /* MenuConfig.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D9D8D70C3963B726E89DCB /* MenuConfig.swift */; };
@@ -59,6 +60,7 @@
 		1934445E487BD7F5F684A66D /* TheRightMacApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TheRightMacApp.swift; sourceTree = "<group>"; };
 		321A0B4DDE0D31C526F8FD23 /* MenuBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBuilder.swift; sourceTree = "<group>"; };
 		382D2E5295BAD10FDE478E08 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		39C2029445E3D3D6CC644802 /* InstallLocation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InstallLocation.swift; sourceTree = "<group>"; };
 		516A94E619CCDCA3D8A4EBCA /* Blank.pptx */ = {isa = PBXFileReference; path = Blank.pptx; sourceTree = "<group>"; };
 		56E13D1CBF25110BE26DCCBF /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
 		5B342D524DD30A9189539FCC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -106,6 +108,7 @@
 				93461539346BD53AC6062DC4 /* App.entitlements */,
 				56E13D1CBF25110BE26DCCBF /* AppIcon.icon */,
 				382D2E5295BAD10FDE478E08 /* Info.plist */,
+				39C2029445E3D3D6CC644802 /* InstallLocation.swift */,
 				EC482C29C1F93E3819C35F27 /* MenuConfigModel.swift */,
 				D8D2A995CF43C1DFCEF567FA /* MenuOutlineView.swift */,
 				F8FE7F4636FE8191052EEB69 /* SettingsView.swift */,
@@ -281,6 +284,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AE2E0D6BBEC8E8E49C03D580 /* InstallLocation.swift in Sources */,
 				4CF5C6D3DF2A7CC3F3DEC309 /* Localization.swift in Sources */,
 				088B46B83B4E8E09A6178695 /* MenuAction.swift in Sources */,
 				35B93743765DDC10A311AE00 /* MenuBuilder.swift in Sources */,
@@ -373,7 +377,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1.1.1;
+				CURRENT_PROJECT_VERSION = 1.1.2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 9B6GHG6F78;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -388,7 +392,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.1.2;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -435,7 +439,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Manual;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1.1.1;
+				CURRENT_PROJECT_VERSION = 1.1.2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 9B6GHG6F78;
 				ENABLE_HARDENED_RUNTIME = YES;
@@ -456,7 +460,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 13.0;
-				MARKETING_VERSION = 1.1.1;
+				MARKETING_VERSION = 1.1.2;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;

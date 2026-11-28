@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TheRightMac dağıtım derlemesi: derle → Developer ID ile imzala → notarize et → zımbala → zip.
+# TheRightMac dağıtım derlemesi: derle → Developer ID ile imzala → notarize et → zımbala → zip + DMG.
 #
 # Kullanım:
 #   TEAM_ID=ABCDE12345 NOTARY_PROFILE=therightmac Tools/release.sh 1.2
@@ -16,7 +16,7 @@
 #   SPARKLE_KEY_FILE Güncelleme imza anahtarı dosyası (CI). Yoksa anahtar zincirindeki anahtar kullanılır.
 #   GITHUB_REPOSITORY  owner/repo; appcast'teki indirme adresi için. Varsayılan Tetracon05/TheRightMac.
 #
-# Çıktı: dist/TheRightMac-<sürüm>.zip, .sha256 ve appcast.xml (Sparkle güncelleme akışı)
+# Çıktı: dist/TheRightMac-<sürüm>.dmg (ilk kurulum), .zip (Sparkle güncellemeleri), .sha256'lar ve appcast.xml
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -52,6 +52,12 @@ else
     security find-identity -v -p codesigning | grep -q "\"$SIGN_IDENTITY" \
         || die "anahtar zincirinde \"$SIGN_IDENTITY\" sertifikası yok"
 fi
+
+# İmza kimliğinin parmak izi (Sparkle'ı ve DMG'yi imzalamak için). Developer ID'de yalnızca TEAM_ID'nin sertifikası.
+id_pattern="\"$SIGN_IDENTITY"
+[[ "$SIGN_IDENTITY" == Developer\ ID* ]] && id_pattern="\"$SIGN_IDENTITY: .*($TEAM_ID)\""
+IDENTITY_HASH="$(security find-identity -v -p codesigning | grep "$id_pattern" | head -1 | awk '{print $2}')"
+[[ -n "$IDENTITY_HASH" ]] || die "imza kimliği bulunamadı: $SIGN_IDENTITY"
 
 DD="build/release"
 APP="$DD/Build/Products/Release/TheRightMac.app"
@@ -92,11 +98,6 @@ pluginkit -r "$APPEX" 2>/dev/null || true
 SPK="$APP/Contents/Frameworks/Sparkle.framework"
 if [[ -d "$SPK" ]]; then
     echo "==> Sparkle yeniden imzalanıyor"
-    # Developer ID'de başka takımın sertifikası seçilmesin (Sparkle'ın XPC'leri uygulamayla aynı takımdan olmalı).
-    id_pattern="\"$SIGN_IDENTITY"
-    [[ "$SIGN_IDENTITY" == Developer\ ID* ]] && id_pattern="\"$SIGN_IDENTITY: .*($TEAM_ID)\""
-    IDENTITY_HASH="$(security find-identity -v -p codesigning | grep "$id_pattern" | head -1 | awk '{print $2}')"
-    [[ -n "$IDENTITY_HASH" ]] || die "imza kimliği bulunamadı: $SIGN_IDENTITY"
     sign() { codesign -f -s "$IDENTITY_HASH" -o runtime --timestamp "$@"; }
     APP_ENTS="$DD/app.entitlements.plist"
     codesign -d --entitlements - --xml "$APP" > "$APP_ENTS" 2>/dev/null
@@ -127,20 +128,19 @@ for target in "$APP" "$APPEX"; do
 done
 
 mkdir -p dist
-rm -f "$ZIP" "$ZIP.sha256"
+DMG="dist/TheRightMac-$VERSION.dmg"
+rm -f "$ZIP" "$ZIP.sha256" "$DMG" "$DMG.sha256" dist/appcast.xml
 
-if [[ "$NOTARIZE" == "1" ]]; then
-    echo "==> Notarize (birkaç dakika sürebilir)"
-    ditto -c -k --keepParent "$APP" "$ZIP"
-    # Yükleme/ağ hatasında set -e betiği sessizce bitirmesin; çıktıyı göster.
-    # Geçici ağ hatalarına karşı bir kez yeniden dener.
-    out=""
+# Dosyayı Apple'a notarize için gönderir ve sonucu bekler.
+# Yükleme/ağ hatasında set -e betiği sessizce bitirmesin diye çıktı gösterilir; bir kez yeniden dener.
+notarize() {
+    local file="$1" out="" status id attempt
     for attempt in 1 2; do
-        if out="$(xcrun notarytool submit "$ZIP" "${NOTARY_AUTH[@]}" --wait --output-format json 2>&1)"; then
+        if out="$(xcrun notarytool submit "$file" "${NOTARY_AUTH[@]}" --wait --output-format json 2>&1)"; then
             break
         fi
         echo "notarytool başarısız (deneme $attempt): $out" >&2
-        [[ $attempt == 2 ]] && die "notarize gönderilemedi"
+        [[ $attempt == 2 ]] && die "notarize gönderilemedi: $file"
         sleep 10
     done
     status="$(plutil -extract status raw - <<<"$out" 2>/dev/null || echo unknown)"
@@ -148,19 +148,42 @@ if [[ "$NOTARIZE" == "1" ]]; then
     if [[ "$status" != "Accepted" ]]; then
         echo "$out" >&2
         [[ -n "$id" ]] && xcrun notarytool log "$id" "${NOTARY_AUTH[@]}" >&2 || true
-        die "notarize başarısız: $status"
+        die "notarize başarısız ($status): $file"
     fi
-    echo "==> Zımbalama"
+}
+
+if [[ "$NOTARIZE" == "1" ]]; then
+    echo "==> Notarize: uygulama (birkaç dakika sürebilir)"
+    ditto -c -k --keepParent "$APP" "$ZIP"
+    notarize "$ZIP"
+    rm -f "$ZIP"
+    echo "==> Zımbalama: uygulama"
     xcrun stapler staple "$APP"
     xcrun stapler validate "$APP"
     spctl --assess --type execute --verbose=2 "$APP"
-    rm -f "$ZIP"
 else
-    echo "==> NOTARIZE=0: notarize atlandı (bu zip başka Mac'lerde karantinaya takılır)"
+    echo "==> NOTARIZE=0: notarize atlandı (bu dosyalar başka Mac'lerde karantinaya takılır)"
 fi
 
+# Güncellemeler (Sparkle) zip'i kullanır.
 ditto -c -k --keepParent "$APP" "$ZIP"
 (cd dist && shasum -a 256 "$(basename "$ZIP")" > "$(basename "$ZIP").sha256")
+
+# İlk kurulum için DMG: uygulama ve Uygulamalar kısayolu (sürükle-bırak).
+echo "==> DMG"
+STAGE="$DD/dmg"
+rm -rf "$STAGE" && mkdir -p "$STAGE"
+ditto "$APP" "$STAGE/TheRightMac.app"
+ln -s /Applications "$STAGE/Applications"
+hdiutil create -volname "TheRightMac" -srcfolder "$STAGE" -fs HFS+ -format UDZO -ov "$DMG" >/dev/null
+codesign -s "$IDENTITY_HASH" --timestamp "$DMG"
+if [[ "$NOTARIZE" == "1" ]]; then
+    echo "==> Notarize: DMG"
+    notarize "$DMG"
+    xcrun stapler staple "$DMG"
+    spctl --assess --type open --context context:primary-signature --verbose=2 "$DMG"
+fi
+(cd dist && shasum -a 256 "$(basename "$DMG")" > "$(basename "$DMG").sha256")
 
 # Sparkle güncelleme akışı: zip'i EdDSA ile imzala, appcast.xml yaz.
 # Akış adresi (SUFeedURL) her zaman en son Release'teki appcast.xml'i gösterir.

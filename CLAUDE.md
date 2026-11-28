@@ -7,8 +7,9 @@ TheRightMac: a macOS Finder Sync extension that adds a customizable right-click 
 - `project.yml` is the source of truth for the Xcode project (XcodeGen). Edit it, then run `xcodegen generate`; never hand-edit `TheRightMac.xcodeproj`.
 - `Shared/`: compiled into **both** targets. `MenuAction.swift` (action catalog: titles, icons, templates, app bundle IDs), `MenuConfig.swift` (menu tree model, JSON persistence, migrations), `MenuBuilder.swift` (builds the `NSMenu`, icon rendering), `Localization.swift` (`Loc.s`).
 - `FinderExtension/FinderSync.swift`: menu entry point and every action handler. `FinderExtension/Templates/`: blank Office files (`Blank-en.xlsx` is the English-sheet-name variant).
+- `App/InstallLocation.swift`: on launch (Release builds only), offers to copy the app into /Applications via an open panel if it runs from elsewhere (Downloads, a mounted DMG, translocation).
 - `App/`: settings window (`SettingsView`, `MenuOutlineView` = NSOutlineView tree editor), `MenuConfigModel` (tree edit ops), `Updater.swift` (Sparkle, GitHub build only).
-- `Tools/release.sh`: build → sign → notarize → staple → zip → `appcast.xml`. `Tools/make_icon.swift` regenerates `App/AppIcon.icon`.
+- `Tools/release.sh`: build → sign → notarize → staple → zip + DMG → `appcast.xml`. `Tools/make_icon.swift` regenerates `App/AppIcon.icon`.
 
 ## Rules
 
@@ -46,7 +47,8 @@ gh release create v1.2 dist/* --title "TheRightMac 1.2" --notes "…"
 
 - **Local releases are for when CI is off.** With `CI_RELEASE=true`, pushing the tag already makes CI build and publish the release; don't also run `gh release create`.
 - The build number equals the version; Sparkle compares it, so versions must only increase.
-- `appcast.xml` must be attached to **every** release: the app's feed is `releases/latest/download/appcast.xml`.
+- Every release attaches `dist/*`: the **DMG** (what people download), the **zip** (what Sparkle installs; its URL is inside `appcast.xml`), their `.sha256`, and `appcast.xml`. The appcast must be on **every** release: the app's feed is `releases/latest/download/appcast.xml`.
+- Both the app (inside a zip) and the DMG are notarized; that's two Apple submissions per release.
 - Tag the exact commit the release was built from.
 - `.github/workflows/release.yml` does the same on a `v*` tag, but only when the repository variable `CI_RELEASE` is `true` and the `release` environment has the secrets listed at the top of that file.
 

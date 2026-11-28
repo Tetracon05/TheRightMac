@@ -4,6 +4,7 @@ import Combine
 
 @main
 struct TheRightMacApp: App {
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     /// Tüm pencereler aynı ayar durumunu paylaşır; dil değişince hepsi birlikte yenilenir.
     @StateObject private var model = MenuConfigModel()
     @StateObject private var updater = UpdaterModel()
